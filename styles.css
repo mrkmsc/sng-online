@@ -189,6 +189,9 @@ h3 + p { margin-top: .7rem; }
   .map { min-height: 240px; }
   .credit { flex-wrap: wrap; }
 }
+@media (max-width: 350px) {
+  .hero h1 { font-size: clamp(2.25rem, 12vw, 2.75rem); }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .section-heading, .map, .format-art, .video-grid, .pathway {
