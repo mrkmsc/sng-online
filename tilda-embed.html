@@ -1,0 +1,55 @@
+<!-- Вставьте этот фрагмент в блок T123. Рядом добавьте корзину ST100 из текущей страницы курса. -->
+<div id="sng-online-embed" style="width:100%;background:#f4f4f6">
+  <a id="sng-online-payment" href="#order:Онлайн курс по гипнозу БАЗОВЫЙ=20000" style="display:none">Открыть оплату курса</a>
+  <noscript><a href="https://mrkmsc.github.io/sng-online/">Открыть страницу онлайн-курса</a></noscript>
+</div>
+<script>
+(() => {
+  const mount = document.getElementById('sng-online-embed');
+  const payment = document.getElementById('sng-online-payment');
+  const page = new URL('https://mrkmsc.github.io/sng-online/');
+  page.searchParams.set('parentOrigin', location.origin);
+
+  const frame = document.createElement('iframe');
+  frame.title = 'Базовый онлайн-курс по гипнозу и СНГ';
+  frame.allow = 'autoplay; fullscreen; picture-in-picture';
+  frame.allowFullscreen = true;
+  frame.style.cssText = 'display:block;width:100%;height:720px;border:0';
+
+  const fallback = 'https://psy-sng.ru/online-bazoviy#order:' +
+    encodeURIComponent('Онлайн курс по гипнозу БАЗОВЫЙ') + '=20000';
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== page.origin || event.source !== frame.contentWindow) return;
+    const { channel, type, height, top } = event.data || {};
+    if (channel !== 'sng-online') return;
+
+    if (type === 'ready') {
+      frame.contentWindow.postMessage({
+        channel: 'sng-online',
+        type: 'configure',
+        paymentReady: !!payment
+      }, page.origin);
+    } else if (type === 'resize' && Number.isFinite(height) && height >= 100 && height <= 40000) {
+      frame.style.height = Math.round(height) + 'px';
+    } else if (type === 'anchor' && Number.isFinite(top) && top >= 0 && top <= frame.offsetHeight) {
+      window.scrollTo({
+        top: frame.getBoundingClientRect().top + window.scrollY + top - 10,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      });
+    } else if (type === 'pay') {
+      const hook = payment?.getAttribute('href') || '';
+      if (hook.startsWith('#order:') && document.querySelector('.t706__cartwin')) {
+        payment.click();
+      } else if (hook.startsWith('#popup:') && Array.from(document.querySelectorAll('[data-tooltip-hook]')).some((popup) => popup.getAttribute('data-tooltip-hook') === hook)) {
+        payment.click();
+      } else {
+        window.location.assign(fallback);
+      }
+    }
+  });
+
+  frame.src = page.href;
+  mount.prepend(frame);
+})();
+</script>
